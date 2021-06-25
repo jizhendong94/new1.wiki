@@ -207,18 +207,18 @@ yum install -y subversion
 2.1、创建仓库
 我们这里在 /home 下建立一个名为 svn 的仓库（repository），以后所有代码都放在这个下面，创建成功后在svn下面多了几个文件夹。
 
-# cd /home
-# mkdir svn
-# svnadmin create /home/svn
-# ls svn
+cd /home
+mkdir svn
+svnadmin create /home/svn
+ls svn
 
 conf  db  format  hooks  locks  README.txt
 
 
 我们这里特别关注一下 conf 文件夹，这个是存放配置文件的
 
-# cd svn/conf
-# ls
+cd svn/conf
+ls
 
 authz  passwd  svnserve.conf
 
@@ -229,7 +229,7 @@ passwd 是帐号密码文件
 svnserve.conf 是SVN服务配置文件
 接下来我们依次修改这3个文件。
 2.2、配置passwd
-# vi passwd
+vi passwd
 
 [users]
 phper=phper
@@ -239,7 +239,7 @@ jser=jser
 上面的例子中我们创建了2个用户，一个phper，一个jser
 
 2.3、配置authz
-# vi authz
+vi authz
 
 [/]             //仓库下所有文件
 phper=rw        //可读可写
@@ -250,7 +250,7 @@ js=r            //只读
 这个我一般不用，但是记录下来
 还是这个文件：
 
-# vi authz
+vi authz
 
 [groups]
 php = phper
@@ -270,7 +270,7 @@ js= jser,jser2
 <用户名> = <权限>
 
 3、配置svnserve.conf
-# vi svnserve.conf 
+vi svnserve.conf 
 
 打开下面的5个注释
 anon-access = read #匿名用户可读
@@ -284,15 +284,15 @@ realm = /home/svn # 认证空间名，版本库所在目录
 最后一行的realm记得改成你的svn目录
 打开注释时切记前面不要留有空格，否则可能有问题（网上说的，我没有亲测）
 4、启动与停止
-# svnserve -d -r /home/svn
-# killall svnserve
+svnserve -d -r /home/svn
+killall svnserve
 
 上述启动命令中， -d 表示守护进程， -r 表示在后台执行。停止还可以采用杀死进程的方式：
 
-# ps -ef|grep svnserve
+ps -ef|grep svnserve
 root      4908     1  0 21:32 ?        00:00:00 svnserve -d -r /home/svn
 root      4949  4822  0 22:05 pts/0    00:00:00 grep svnserve
-# kill -9 4908
+kill -9 4908
 
 
 5、客户端连接

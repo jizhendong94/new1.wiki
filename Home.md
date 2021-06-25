@@ -381,3 +381,237 @@ svn diff -r m:n PATH
 svn diff -r 200:201 test.php
 
 # vim 
+
+## vim 注释
+3,5 s/^/#/g 注释第3-5行
+3,5 s/^#//g 解除3-5行的注释
+
+## vimrc
+set   nocompatible              " 去除VI一致性,必须要添加
+set   number
+set   cursorline
+"set   cursorcolumn
+set   incsearch
+set   expandtab
+set   hlsearch
+set   nowrap
+set   nocp
+set   autoindent
+set   hls
+set   helplang=cn
+set   fileencodings=utf-8,gb2312,gbk,gb18030,ucs-bom,cp936
+set   fileformat=unix
+set   noic
+set   nobackup
+set   cindent
+set   scrolloff=5
+set   tabstop=4
+syntax on
+set ts=4
+set sw=4
+"set   completeopt=menuone,longest
+set   completeopt=menuone
+set   ut=10000
+set t_Co=256
+
+"colorscheme github
+
+au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g`\"" | endif
+
+filetype off                  " 必须要添加
+                              " 设置包括vundle和初始化相关的runtime path
+set rtp+=~/.vim/bundle/Vundle.vim
+call vundle#begin()
+
+"Plugin 'Valloric/YouCompleteMe'
+"Plugin 'L9'
+"Plugin 'git://git.wincent.com/command-t.git'
+"Plugin 'rstacruz/sparkup', {'rtp': 'vim/'}
+"Plugin 'VundleVim/Vundle.vim'
+ Plugin 'Lokaltog/vim-powerline'
+"Plugin 'scrooloose/nerdtree'
+"Plugin 'Yggdroot/indentLine'
+ Plugin 'jiangmiao/auto-pairs'
+
+
+"Plugin 'tell-k/vim-autopep8'
+"Plugin 'scrooloose/nerdcommenter'
+
+
+call vundle#end()
+
+filetype plugin indent on
+" 忽视插件改变缩进,可以使用以下替代:
+"filetype plugin on
+set laststatus=2
+
+nmap = gt
+nmap - gT
+let mapleader = "["
+map <silent> <leader>ss :source ~/.vimrc<cr>
+map <silent> <leader>ee :e ~/.vimrc<cr>
+map <silent> <leader>le :set  cursorcolumn<cr>
+map <silent> <leader>ql :set  nocursorcolumn<cr>
+map <silent> <leader>nc :set  ignorecase<cr>
+map <silent> <leader>ca :set  ignorecase<cr>
+map <silent> <leader>pt :set  paste<cr>
+map <silent> <leader>np :set  nopaste<cr>
+map <silent> <leader>sp :sp<cr>
+map <silent> <leader>vs :vs<cr>
+
+"set foldmethod=indent
+"set foldlevel=99
+"
+nmap <Space> %
+nmap 9      $
+nmap t <C-b>
+nmap f <C-f>
+nmap zz za
+nmap zm zM
+
+nmap yl y$
+nmap zf zf%
+nmap dl d$
+nmap <Tab> 0i<Tab><Esc>
+
+
+"=====================
+"TagList plugin
+"=====================
+let Tlist_Ctags_Cmd = '/usr/bin/ctags'              "设定linux系统中ctags程序的位置
+let Tlist_Show_One_File = 1                         "不同时显示多个文件的tag,只显示当前文件的
+let Tlist_Exit_OnlyWindow = 1                       "如果taglist窗口是最后一个窗口,则退出vim
+let Tlist_Use_Right_Window = 0                      "在右侧窗口中显示taglist窗口
+let Tlist_GainFocus_On_ToggleOpen = 1
+let Tlist_Enable_Fold_Column = 0
+let Tlist_WinWidth = 50
+let Tlist_Close_On_Select = 1
+
+nmap <silent> ;a :TlistToggle<CR>
+
+"hight specific words
+nmap <silent> ,hh :call matchadd("DiffText", expand("<cword>"))<CR>
+nmap <silent> ,hc :call clearmatches()<CR>
+
+"======== markd setting ========
+nmap <silent> <leader>hh <Plug>MarkSet
+vmap <silent> <leader>hh <Plug>MarkSet
+nmap <silent> <leader>hc <Plug>MarkClear
+vmap <silent> <leader>hc <Plug>MarkClear
+
+"======== cscope setting ========
+"cs a ./cscope.out
+nmap <silent> <leader>s :cs find s <C-R>=expand("<cword>")<CR><CR>
+nmap <silent> <leader>g :cs find g <C-R>=expand("<cword>")<CR><CR>
+nmap <silent> <leader>c :cs find c <C-R>=expand("<cword>")<CR><CR>
+nmap <silent> <leader>t :cs find t <C-R>=expand("<cword>")<CR><CR>
+nmap <silent> <leader>d :cs find d <C-R>=expand("<cword>")<CR><CR>
+
+nmap ,te :tabe<Space>
+
+"""""""""""""""""""""""""""""
+"lookupfile plugin
+"""""""""""""""""""""""""""""
+nmap <silent> <leader>lu :LookupFile<cr>
+nmap <silent> ;f :tabe<cr>:LUTags<cr>
+let g:LookupFile_MinPatLength = 2
+let g:LookupFile_PreserveLastPattern = 0
+let g:LookupFile_PreservePatternHistory = 1
+let g:LookupFile_AlwaysAcceptFirst = 1
+let g:LookupFile_AllowNewFiles = 0
+"let g:LookupFile_TagsExpandCamelCase = 0
+"let g:LookupFile_TagExpr = '"./filenametags"'
+"let g:LookupFile_TagExpr = '"./mytags"'
+
+function! RunShell(Msg, Shell)
+    echo a:Msg . '...'
+    call system(a:Shell)
+    echon 'done'
+endfunction
+
+"nmap <F9> :call RunShell("Generate tags", "ctags -R --c++-kinds=+p --fields=+iaS --extra=+q .")<cr>
+nmap <F9> :call RunShell("Generate tags", "ctags -R")<cr>
+nmap <F8> :call RunShell("Generate cscope", "cscope -Rb")<cr>:cs add cscope.out<cr>
+
+"""""""""""""""""""""""""""""
+"tabline setting
+"""""""""""""""""""""""""""""
+:set tabline=%!MyTabLine()
+
+function MyTabLine()
+  let s = ''
+  for i in range(tabpagenr('$'))
+    " select the highlighting
+    if i + 1 == tabpagenr()
+      let s .= '%#TabLineSel#'
+    else
+      let s .= '%#TabLine#'
+    endif
+
+    " set the tab page number (for mouse clicks)
+    let s .= '%' . (i + 1) . 'T'
+
+    " the label is made by MyTabLabel()
+    let s .= ' %{MyTabLabel(' . (i + 1) . ')} '
+  endfor
+
+  " after the last tab fill with TabLineFill and reset tab page nr
+  let s .= '%#TabLineFill#%T'
+
+  " right-align the label to close the current tab page
+"  if tabpagenr('$') > 1
+"    let s .= '%=%#TabLine#%999Xclose'
+"  endif
+
+  return s
+endfunction
+
+function MyTabLabel(n)
+  let modifyflag = ""
+  let final = ""
+  let buflist = tabpagebuflist(a:n)
+
+  for bufnr in buflist
+    if getbufvar(bufnr, "&modified")
+      let modifyflag = '+'
+      break
+    endif
+  endfor
+
+  let winnr = tabpagewinnr(a:n)
+  let buf_name = bufname(buflist[winnr - 1])
+  if buf_name == ""
+     let final = "[new]"
+  else
+     if buf_name[strlen(buf_name)-1] == '/'
+        let buf_name = strpart(buf_name,0,strlen(buf_name)-1)
+     endif
+     let final = strpart(buf_name, match(buf_name,"[^/]*$"))
+  endif
+  return modifyflag . final
+endfunction
+
+
+"" 另一种选择, 指定一个vundle安装插件的路径
+""call vundle#begin('~/some/path/here')
+"
+"" 让vundle管理插件版本,必须
+"Plugin 'VundleVim/Vundle.vim'
+"
+"" 以下范例用来支持不同格式的插件安装.
+"" 请将安装插件的命令放在vundle#begin和vundle#end之间.
+"" Github上的插件
+"" 格式为 Plugin '用户名/插件仓库名'
+""
+"Plugin 'tpope/vim-fugitive'
+"" 来自 http://vim-scripts.org/vim/scripts.html 的插件
+"" Plugin '插件名称' 实际上是 Plugin 'vim-scripts/插件仓库名' 只是此处的用户名可以省略
+"Plugin 'L9'
+"" 由Git支持但不再github上的插件仓库 Plugin 'git clone 后面的地址'
+"Plugin 'git://git.wincent.com/command-t.git'
+"" 本地的Git仓库(例如自己的插件) Plugin 'file:///+本地插件仓库绝对路径'
+"Plugin 'file:///home/gmarik/path/to/plugin'
+"" 插件在仓库的子目录中.
+
+
+ 

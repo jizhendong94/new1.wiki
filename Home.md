@@ -856,4 +856,96 @@ EOF
 //gen.sh  end /////////////////////////////////////////////////////
 ```
 
+#tcpreplay
+
+```
+tcpreplay -i enp7s0f0 -l0 -t *.pcap
+
+
+
+
+
+
+enp5s0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.0.2.113  netmask 255.255.255.0  broadcast 10.0.2.255
+        ether 0c:73:eb:16:23:0d  txqueuelen 1000  (Ethernet)
+        RX packets 61542  bytes 5360268 (5.1 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 6  bytes 508 (508.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+        device memory 0xdc900000-dc91ffff
+
+enp7s0f0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        ether 00:a0:c9:00:00:00  txqueuelen 1000  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+enp7s0f1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        ether 34:12:78:56:01:00  txqueuelen 1000  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1  (Local Loopback)
+        RX packets 1290650  bytes 118418106 (112.9 MiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 1290650  bytes 118418106 (112.9 MiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+[root@localhost ~]# tcpreplay -i enp7s0f0 -t *.pcap
+Actual: 10088 packets (9866515 bytes) sent in 1.27 seconds
+Rated: 7713578.1 Bps, 61.70 Mbps, 7886.73 pps
+Statistics for network device: enp7s0f0
+        Successful packets:        10088
+        Failed packets:            0
+        Truncated packets:         0
+        Retried packets (ENOBUFS): 0
+        Retried packets (EAGAIN):  0
+[root@localhost ~]#
+[root@localhost ~]# tcpreplay -i enp7s0f0 -t *.pcap -l0
+
+tcpreplay -i enp7s0f0  -M 10 -l 0 10000.pcap
+
+pcap包的可以有tcpdump 或者wireshark 抓包生成的包 
+
+```
+
+#iperf 
+
+```
+下载：
+yum install -y iperf3
+
+查看：
+iperf3 -version
+
+
+拷贝：
+[root@localhost ~]# find / -name iperf3
+/usr/bin/iperf3
+[root@localhost ~]#
+[root@localhost ~]# scp /usr/bin/iperf3 root@10.0.2.103:/usr/bin/
+
+
+[root@localhost ~]# find / -name libiperf.so.0
+/usr/lib64/libiperf.so.0
+[root@localhost ~]# scp /usr/lib64/libiperf.so.0 root@10.0.2.103:/usr/lib64/
+
+
+开启服务端：
+iperf3 -s
+
+
+客户端连接：
+iperf3 -c 10.0.1.102
+
+查看帮助：
+iperf3 -help
+```
 

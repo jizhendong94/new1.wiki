@@ -741,3 +741,119 @@ http://blog.chinaunix.net/uid-21740281-id-421941.html
 启用SELinux
 
 ```
+
+#ip配置
+
+```
+/etc/sysconfig/network-scripts
+
+1 TYPE=Ethernet
+  2 PROXY_METHOD=none
+  3 BROWSER_ONLY=no
+  4 #BOOTPROTO=dhcp
+  5 DEFROUTE=yes
+  6 IPV4_FAILURE_FATAL=no
+  7 IPV6INIT=yes
+  8 IPV6_AUTOCONF=yes
+  9 IPV6_DEFROUTE=yes
+ 10 IPV6_FAILURE_FATAL=no
+ 11 IPV6_ADDR_GEN_MODE=stable-privacy
+ 12 NAME=enp3s0
+ 13 UUID=cfab96e5-fa8f-477f-8111-c5463b359c2b
+ 14 DEVICE=enp3s0
+ 15 ONBOOT=yes
+ 16 IPADDR=192.168.130.203
+ 17 NETMASK=255.255.255.0
+ 18 GATEWAY=192.168.130.1
+ 19 DNS1=8.8.8.8
+
+
+ TYPE=Ethernet
+ PROXY_METHOD=none
+ BROWSER_ONLY=no
+ #BOOTPROTO=dhcp
+ DEFROUTE=yes
+ IPV4_FAILURE_FATAL=no
+ IPV6INIT=yes
+ IPV6_AUTOCONF=yes
+ IPV6_DEFROUTE=yes
+ IPV6_FAILURE_FATAL=no
+ IPV6_ADDR_GEN_MODE=stable-privacy
+ NAME=enp4s0
+ UUID=e7a899e5-5c56-47b1-b540-b5775471e459
+ DEVICE=enp4s0
+ ONBOOT=yes
+ IPADDR=192.168.32.33
+ NETMASK=255.255.255.0
+ GATEWAY=192.168.32.1
+
+
+TYPE=Ethernet
+PROXY_METHOD=none
+BROWSER_ONLY=no
+BOOTPROTO=dhcp
+DEFROUTE=yes
+IPV4_FAILURE_FATAL=no
+IPV6INIT=yes
+IPV6_AUTOCONF=yes
+IPV6_DEFROUTE=yes
+IPV6_FAILURE_FATAL=no
+IPV6_ADDR_GEN_MODE=stable-privacy
+NAME=ens33
+UUID=1f425311-9260-497c-85c4-530e2bf8fae7
+DEVICE=ens33
+ONBOOT=yes
+ZONE=public
+```
+# bootloader
+
+这个问题的话，建议您上下http://www.deyisupport.com/quest ... x/f/96/t/70308.aspx
+这个帖子中也有您碰到的问题。
+如果碰到TI的片子的问题，还是去http://www.deyisupport.com。
+另外，您的片子可能用到的人比较少，所以http://www.deyisupport.com/这个网站中的回答您也可参考下。
+
+
+
+#PIPE脚本
+
+```
+
+脚本可以了，用 sh gen.sh PORTID > run.sh 
+minicom  ctrl a g c run.sh CR
+
+//gen.sh  start /////////////////////////////////////////////////////
+c=0
+port=$1
+off=`expr $port \* 1024`
+basereg=`printf "0x1200%04x" $off`
+let basereg=${basereg}
+
+show=`expr $basereg + $c`
+
+for i in `seq 0 59`
+do
+    reg=`expr $basereg + $c`
+    #printf "register read device 0 offset 0x%x\n" $reg
+    str=`printf "reg r 0x%x\n" $reg`
+    echo "send \"${str}\r\""
+    cat << EOF
+expect { 
+    ">" 
+}
+
+EOF
+    c=`expr $c + 4`
+done
+
+    str=`printf "reg r 0x%x\n" $show`
+    echo "send \"${str}\r\""
+    cat << EOF
+expect { 
+    ">" 
+}
+EOF
+
+//gen.sh  end /////////////////////////////////////////////////////
+```
+
+

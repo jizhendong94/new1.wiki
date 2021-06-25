@@ -631,6 +631,113 @@ i2c-tools使用及调试： https://blog.csdn.net/kai_zone/article/details/80491
  
 # 映射samba服务器
 
-'''
-#block
-'''
+```
+
+yum install samba*
+
+
+[root@localhost bf-bsp]# vi /etc/samba/smb.conf
+[root@localhost bf-bsp]# smbpasswd -a jzd
+New SMB password:
+Retype new SMB password:
+Failed to add entry for user jzd.
+
+[root@localhost bf-bsp]# smbpasswd -a root
+New SMB password:
+Retype new SMB password:
+Added user root.
+
+
+[root@localhost bf-bsp]# systemctl restart smb.service
+[root@localhost bf-bsp]# systemctl status smb.service
+
+
+
+[root@localhost bf-bsp]# systemctl restart nmb.service
+[root@localhost bf-bsp]# systemctl status nmb.service
+
+[root@localhost bf-bsp]# vi /etc/samba/smb.conf
+#============================ Share Definitions ==============================
+  9 [bsp]
+ 10 path = /root/jzd-bsp
+ 11 browsable =yes
+ 12 writable = yes
+ 13 write list = @printadmin root
+ 14 guest ok = yes
+ 15 public = yes
+ 16 read only = no
+
+ 
+ mbpa	
+ 
+  [xukd]
+     39     comment = share folder
+     40     browseable = yes
+     41     path = /home/xukd/
+     42     create mask = 0700
+     43     directory mask = 0700
+     44     valid users = xukd
+     45     force user = xukd
+     46     force group = xukd
+     47     public = yes
+     48     available = yes
+     49     writable = yes
+
+ 42 [root]
+ 43 #comment = Public stuff
+ 44 path = /root
+ 45 security = share
+ 46 #available = yes
+ 47 browseable =yes
+ 48 writable = yes
+ 49 guest ok = yes
+ 50 #public = yes
+ 51 #printable = no
+ 52 write list = @sambausers @printadmin root
+ 53 guest ok = yes
+ 54 create mask = 0777
+ 55 directory mask = 0777
+ 56 valid users = root
+ 57 force user = root
+ 58 force group = root
+
+
+[root@localhost bf-bsp]# smbpasswd -a root
+
+mount.cifs  //192.168.130.203/bsp /root/jzd-bsp
+
+vi .bashrc
+
+[root@localhost ~]# umount  jzd-bsp/
+
+[root@localhost ~]# bsp_mount
+
+alias bsp_mount="mount.cifs -o username=root,password=123 //192.168.130.203/bsp /root/jzd-bsp"
+
+df -h   //查看是否挂载上  
+
+alias bsp_mount="mount.cifs -o username=root,password=123 //192.168.130.203/bsp /root/jzd-bsp"
+
+
+-bash: mount.cifs: command not found           //没有cifs这个命令  
+[root@localhost dong]#
+[root@localhost dong]# yum install cifs* -y
+
+
+
+Window访问Linux共享"您可能没有权限使用网络资源"问题解决
+
+http://blog.chinaunix.net/uid-21740281-id-421941.html
+
+
+那就是SELinux在作怪了
+要是想让共享目录能访问，可以使用命令
+#setenforce 0
+暂时停掉SELinux
+
+
+使用
+#setenforce 1
+启用SELinux
+
+```

@@ -613,5 +613,24 @@ endfunction
 "Plugin 'file:///home/gmarik/path/to/plugin'
 "" 插件在仓库的子目录中.
 
+# i2c调试
 
+## i2ctool工具的使用
+
+i2c-tools使用及调试： https://blog.csdn.net/kai_zone/article/details/80491706 
+
+1.查看有几组i2c总线在系统上 i2detect -l 
+
+2.查看i2c总线上的器件 i2cdetect -r -y 1 (检测总线1上的器件 i2c - 1) 
+
+3.查看器件所有寄存器的值  i2cdump  -f -y 1 0x20 (查看总线1上地址为0x20的器件) 
+
+4.设置器件寄存器的值 i2cset -f -y 1 0x20 0x77 0x3f （设置i2c-1上0x20器件的0x77寄存器值为0x3f） 
+
+5.获取寄存器的值 i2cget -f -y 1 0x20 0x77 （读取i2c-1上0x20器件的0x77寄存器值） 
  
+# 映射samba服务器
+
+'''
+#block
+'''
